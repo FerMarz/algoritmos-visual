@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Micro-Ejemplos Interactivos — Tareas 03 a 06</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23008ECC'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='bold' fill='white'%3Eλ%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/componentes.css" />
+</head>
+<body>
+  <header class="cabecera-portada">
+    <div class="contenedor-ancho cabecera-portada__interior">
+      <div class="titulo-portada">
+        <h1>Micro-Ejemplos Interactivos</h1>
+        <p>Tareas 03 a 06 — Análisis de Algoritmos</p>
+      </div>
+      <div class="acciones-portada">
+        <button
+          type="button"
+          id="contador-estudio"
+          class="contador-estudio contador-estudio--boton"
+          aria-expanded="false"
+          aria-controls="drawer-estudiados"
+          title="Ver lista de ejercicios estudiados y desmarcar si lo deseas"
+        >
+          0 / 26 estudiados
+        </button>
+        <button type="button" class="boton" id="boton-aleatorio" title="Abrir un ejercicio al azar para repasar">
+          🎲 Aleatorio
+        </button>
+        <div id="contador-progreso" class="contador-progreso" aria-live="polite">
+          0 / 26 visualizadores listos
+        </div>
+        <button type="button" class="boton" id="boton-tema-portada"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor-ancho">
+    <div class="barra-herramientas-indice">
+      <div class="selector-agrupacion" role="tablist" aria-label="Modo de agrupación del índice">
+        <button
+          type="button"
+          class="boton-agrupacion activo"
+          id="tab-dificultad"
+          role="tab"
+          aria-selected="true"
+          data-modo="dificultad"
+        >
+          Por Dificultad
+        </button>
+        <button
+          type="button"
+          class="boton-agrupacion"
+          id="tab-categoria"
+          role="tab"
+          aria-selected="false"
+          data-modo="categoria"
+        >
+          Por Categoría
+        </button>
+      </div>
+
+      <div class="leyenda-dificultad" aria-label="Leyenda de niveles de dificultad">
+        <span class="badge-dificultad badge-dificultad--normal">★ Normal (6–8 min)</span>
+        <span class="badge-dificultad badge-dificultad--epico">★ Épico (10–12 min)</span>
+        <span class="badge-dificultad badge-dificultad--legendario">★ Legendario (15 min)</span>
+      </div>
+    </div>
+
+    <div id="contenedor-grupos"></div>
+  </main>
+
+  <footer class="pie-portada contenedor-ancho">
+    Compilado interactivo local (26 ejercicios únicos · 8 repetidos referenciados) — Diseño y Análisis de Algoritmos.
+  </footer>
+
+  <div id="fondo-drawer-portada" class="fondo-drawer" aria-hidden="true"></div>
+
+  <aside
+    id="drawer-estudiados"
+    class="drawer-info"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-drawer-estudiados"
+    aria-hidden="true"
+  >
+    <div class="drawer-info__cabecera">
+      <h2 id="titulo-drawer-estudiados" class="drawer-info__titulo">
+        <span>Ejercicios estudiados</span>
+        <span id="badge-total-drawer" class="badge-estado badge-estado--listo">0 / 26</span>
+      </h2>
+      <button
+        type="button"
+        class="boton-cerrar-drawer"
+        id="boton-cerrar-estudiados"
+        aria-label="Cerrar lista de estudiados"
+        title="Cerrar (Esc)"
+      >×</button>
+    </div>
+    <div id="cuerpo-drawer-estudiados" class="drawer-info__cuerpo"></div>
+  </aside>
+
+  <script type="module">
+    import {
+      EJERCICIOS,
+      CATEGORIAS,
+      NIVELES_DIFICULTAD,
+      obtenerEjercicioPorId
+    } from "./js/data/ejercicios.js";
+    import { conectarBotonTema } from "./js/core/tema.js";
+    import { obtenerEstudiados, alternarEstudiado, contarEstudiados } from "./js/core/estudio.js";
+
+    const contenedorGrupos = document.getElementById("contenedor-grupos");
+    const contadorProgreso = document.getElementById("contador-progreso");
+    const contadorEstudio = document.getElementById("contador-estudio");
+    const botonAleatorio = document.getElementById("boton-aleatorio");
+    const botonTema = document.getElementById("boton-tema-portada");
+    const botonesModo = Array.from(document.querySelectorAll(".boton-agrupacion[data-modo]"));
+    const fondoDrawer = document.getElementById("fondo-drawer-portada");
+    const drawerEstudiados = document.getElementById("drawer-estudiados");
+    const botonCerrarEstudiados = document.getElementById("boton-cerrar-estudiados");
+    const cuerpoDrawerEstudiados = document.getElementById("cuerpo-drawer-estudiados");
+    const badgeTotalDrawer = document.getElementById("badge-total-drawer");
+
+    conectarBotonTema(botonTema);
+
+    // Actualizar contadores
+    const totalEjercicios = EJERCICIOS.length;
+    const totalListos = EJERCICIOS.filter((ej) => ej.implementado).length;
+    contadorProgreso.textContent = `${totalListos} / ${totalEjercicios} visualizadores listos`;
+
+    function actualizarContadorEstudio() {
+      const estudiadosCount = contarEstudiados(EJERCICIOS);
+      contadorEstudio.textContent = `${estudiadosCount} / ${totalEjercicios} estudiados`;
+      badgeTotalDrawer.textContent = `${estudiadosCount} / ${totalEjercicios}`;
+    }
+    actualizarContadorEstudio();
+
+    function renderizarListaEstudiados() {
+      const estudiados = obtenerEstudiados();
+      const lista = EJERCICIOS.filter((ej) => estudiados.has(ej.id));
+
+      if (lista.length === 0) {
+        cuerpoDrawerEstudiados.innerHTML = `
+          <div class="item-metadato">
+            <span class="item-metadato__etiqueta">Sin ejercicios marcados</span>
+            <div class="item-metadato__valor" style="font-weight: 500; color: var(--texto-secundario);">
+              Aún no has marcado ningún ejercicio como estudiado. Haz clic en <strong>○ Estudiar</strong> en cualquier tarjeta o dentro de un ejercicio para agregarlo aquí.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const itemsHtml = lista
+        .map((ej) => {
+          const nivel = NIVELES_DIFICULTAD[ej.dificultad] || NIVELES_DIFICULTAD.normal;
+          const numGlobal = ordenDificultad.get(ej.id);
+          return `
+            <div class="item-estudiado">
+              <a class="item-estudiado__enlace" href="./ejercicios/${ej.id}.html">
+                <div class="item-estudiado__meta">
+                  <span class="numero-orden">#${numGlobal}</span>
+                  <span class="id-ejercicio">${ej.id}</span>
+                  <span class="badge-dificultad badge-dificultad--${nivel.clave}">★ ${nivel.nombre}</span>
+                </div>
+                <div class="item-estudiado__titulo">${ej.titulo}</div>
+              </a>
+              <button
+                type="button"
+                class="boton boton-desmarcar"
+                data-desmarcar-id="${ej.id}"
+                title="Quitar de estudiados"
+              >
+                Desmarcar
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+
+      cuerpoDrawerEstudiados.innerHTML = `
+        <div class="lista-estudiados">${itemsHtml}</div>
+      `;
+    }
+
+    function cambiarDrawerEstudiados(abrir) {
+      const estaAbierto = Boolean(abrir);
+      if (estaAbierto) {
+        renderizarListaEstudiados();
+      }
+      drawerEstudiados.classList.toggle("abierto", estaAbierto);
+      fondoDrawer.classList.toggle("abierto", estaAbierto);
+      drawerEstudiados.setAttribute("aria-hidden", estaAbierto ? "false" : "true");
+      contadorEstudio.setAttribute("aria-expanded", estaAbierto ? "true" : "false");
+      document.body.setAttribute("data-drawer-abierto", estaAbierto ? "true" : "false");
+
+      if (estaAbierto) {
+        botonCerrarEstudiados.focus();
+      } else {
+        contadorEstudio.focus();
+      }
+    }
+
+    contadorEstudio.addEventListener("click", () => {
+      cambiarDrawerEstudiados(!drawerEstudiados.classList.contains("abierto"));
+    });
+    botonCerrarEstudiados.addEventListener("click", () => cambiarDrawerEstudiados(false));
+    fondoDrawer.addEventListener("click", () => cambiarDrawerEstudiados(false));
+
+    window.addEventListener("keydown", (evento) => {
+      if (evento.key === "Escape" && drawerEstudiados.classList.contains("abierto")) {
+        evento.preventDefault();
+        cambiarDrawerEstudiados(false);
+      }
+    });
+
+    cuerpoDrawerEstudiados.addEventListener("click", (evento) => {
+      const btn = evento.target.closest("[data-desmarcar-id]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-desmarcar-id");
+      alternarEstudiado(id);
+      actualizarContadorEstudio();
+      renderizarListaEstudiados();
+      activarModo(modoActual);
+    });
+
+    botonAleatorio.addEventListener("click", () => {
+      const estudiados = obtenerEstudiados();
+      const pendientes = EJERCICIOS.filter((ej) => !estudiados.has(ej.id));
+      const bolsa = pendientes.length > 0 ? pendientes : EJERCICIOS;
+      const elegido = bolsa[Math.floor(Math.random() * bolsa.length)];
+      window.location.href = `./ejercicios/${elegido.id}.html`;
+    });
+
+    // Mapa de posicion global en el Indice por Dificultad (1..26)
+    const ordenDificultad = new Map(EJERCICIOS.map((ej, idx) => [ej.id, idx + 1]));
+
+    function crearTarjetaHtml(ejercicio) {
+      const nivel = NIVELES_DIFICULTAD[ejercicio.dificultad] || NIVELES_DIFICULTAD.normal;
+      const numGlobal = ordenDificultad.get(ejercicio.id);
+      const estudiado = obtenerEstudiados().has(ejercicio.id);
+
+      const estadoHtml = `<button type="button" class="boton-estudio ${estudiado ? "activo" : ""}" data-estudio-id="${ejercicio.id}" aria-pressed="${estudiado ? "true" : "false"}" title="Clic para marcar o desmarcar como estudiado">${estudiado ? "✓ Estudiado" : "○ Estudiar"}</button>`;
+
+      const notaRepetidosHtml =
+        ejercicio.repetidos && ejercicio.repetidos.length > 0
+          ? `<span class="nota-repetidos">rep. en ${ejercicio.repetidos.join(", ")}</span>`
+          : `<span class="nota-repetidos">${ejercicio.complejidad}</span>`;
+
+      return `
+        <a
+          class="tarjeta-ejercicio ${estudiado ? "tarjeta-ejercicio--estudiada" : ""}"
+          href="./ejercicios/${ejercicio.id}.html"
+          data-dificultad="${nivel.clave}"
+        >
+          <div class="tarjeta-ejercicio__fila-superior">
+            <span class="tarjeta-ejercicio__id-grupo">
+              <span class="numero-orden">#${numGlobal}</span>
+              <span class="id-ejercicio">${ejercicio.id}</span>
+            </span>
+            <span class="badge-dificultad badge-dificultad--${nivel.clave}">★ ${nivel.nombre}</span>
+          </div>
+          <h3 class="tarjeta-ejercicio__titulo">${ejercicio.titulo}</h3>
+          <div class="tarjeta-ejercicio__fila-inferior">
+            ${notaRepetidosHtml}
+            ${estadoHtml}
+          </div>
+        </a>
+      `;
+    }
+
+    function renderizarPorDificultad() {
+      const clavesOrden = ["normal", "epico", "legendario"];
+      contenedorGrupos.innerHTML = clavesOrden
+        .map((clave) => {
+          const info = NIVELES_DIFICULTAD[clave];
+          const lista = EJERCICIOS.filter((ej) => ej.dificultad === clave);
+          return `
+            <section class="grupo-ejercicios" aria-label="${info.tituloSeccion}">
+              <div class="encabezado-grupo encabezado-grupo--${clave}">
+                <h2>${info.tituloSeccion} (${lista.length})</h2>
+                <span class="subtitulo-grupo">Orden sugerido por dependencias de ideas</span>
+              </div>
+              <div class="rejilla-ejercicios">
+                ${lista.map(crearTarjetaHtml).join("")}
+              </div>
+            </section>
+          `;
+        })
+        .join("");
+    }
+
+    function renderizarPorCategoria() {
+      contenedorGrupos.innerHTML = CATEGORIAS.map((cat) => {
+        const lista = Array.isArray(cat.ordenIds)
+          ? cat.ordenIds.map((id) => obtenerEjercicioPorId(id)).filter(Boolean)
+          : EJERCICIOS.filter((ej) => ej.categoriaId === cat.id);
+
+        return `
+          <section class="grupo-ejercicios" aria-label="${cat.id}. ${cat.nombre}">
+            <div class="encabezado-grupo encabezado-grupo--categoria">
+              <h2>${cat.id}. ${cat.nombre} (${lista.length})</h2>
+              <span class="subtitulo-grupo">${lista.length} ${lista.length === 1 ? "ejercicio" : "ejercicios"}</span>
+            </div>
+            <div class="rejilla-ejercicios">
+              ${lista.map(crearTarjetaHtml).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    let modoActual = "dificultad";
+
+    function activarModo(modo) {
+      modoActual = modo === "categoria" ? "categoria" : "dificultad";
+      botonesModo.forEach((btn) => {
+        const activo = btn.getAttribute("data-modo") === modoActual;
+        btn.classList.toggle("activo", activo);
+        btn.setAttribute("aria-selected", activo ? "true" : "false");
+      });
+
+      if (modoActual === "categoria") {
+        renderizarPorCategoria();
+      } else {
+        renderizarPorDificultad();
+      }
+    }
+
+    botonesModo.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activarModo(btn.getAttribute("data-modo"));
+      });
+    });
+
+    contenedorGrupos.addEventListener("click", (evento) => {
+      const btn = evento.target.closest(".boton-estudio[data-estudio-id]");
+      if (!btn) return;
+      evento.preventDefault();
+      evento.stopPropagation();
+
+      const id = btn.getAttribute("data-estudio-id");
+      const marcado = alternarEstudiado(id);
+      btn.classList.toggle("activo", marcado);
+      btn.setAttribute("aria-pressed", marcado ? "true" : "false");
+      btn.textContent = marcado ? "✓ Estudiado" : "○ Estudiar";
+
+      const tarjeta = btn.closest(".tarjeta-ejercicio");
+      if (tarjeta) tarjeta.classList.toggle("tarjeta-ejercicio--estudiada", marcado);
+      actualizarContadorEstudio();
+    });
+
+    window.addEventListener("pageshow", () => {
+      actualizarContadorEstudio();
+      activarModo(modoActual);
+      if (drawerEstudiados.classList.contains("abierto")) {
+        renderizarListaEstudiados();
+      }
+    });
+
+    // Vista inicial por defecto: Por Dificultad
+    activarModo("dificultad");
+  </script>
+</body>
+</html>

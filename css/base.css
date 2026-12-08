@@ -1,0 +1,324 @@
+/* ==========================================================================
+   base.css — Variables de tema (Claro / Oscuro), reset, tipografia y layout
+   Proyecto 100% local y offline — Tareas 03 a 06 (Analisis de Algoritmos)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Paleta oficial del compilado LaTeX */
+  --color-normal: #28B463;
+  --color-normal-texto: #166B37;
+  --color-normal-fondo: rgba(40, 180, 99, 0.13);
+  --color-normal-borde: rgba(40, 180, 99, 0.42);
+
+  --color-epico: #A855F7;
+  --color-epico-texto: #6D28D9;
+  --color-epico-fondo: rgba(168, 85, 247, 0.13);
+  --color-epico-borde: rgba(168, 85, 247, 0.42);
+
+  --color-legendario: #E65100;
+  --color-legendario-texto: #B53D00;
+  --color-legendario-fondo: rgba(230, 81, 0, 0.13);
+  --color-legendario-borde: rgba(230, 81, 0, 0.42);
+
+  --color-ambar: #D97706;
+  --color-ambar-oscuro: #B45309;
+  --color-ambar-texto: #92400E;
+  --color-ambar-fondo: rgba(217, 119, 6, 0.13);
+  --color-ambar-suave: rgba(217, 119, 6, 0.07);
+  --color-ambar-borde: rgba(217, 119, 6, 0.45);
+
+  --color-primario: #008ECC;
+  --color-primario-oscuro: #003C82;
+  --color-primario-texto: #005B8E;
+  --color-primario-fondo: rgba(0, 142, 204, 0.11);
+  --color-primario-borde: rgba(0, 142, 204, 0.38);
+
+  /* Colores semanticos auxiliares para visualizadores y bloques */
+  --color-peligro: #D72638;
+  --color-peligro-fondo: rgba(215, 38, 56, 0.11);
+  --color-violeta: #734AE8;
+
+  /* Superficies y texto en tema claro */
+  --fondo-pagina: #F3F6FA;
+  --fondo-superficie: #FFFFFF;
+  --fondo-superficie-alt: #EEF3F9;
+  --fondo-codigo: #F8FAFC;
+  --fondo-cabecera: rgba(255, 255, 255, 0.92);
+  --fondo-velo: rgba(11, 23, 42, 0.48);
+
+  --texto-principal: #0F172A;
+  --texto-secundario: #334155;
+  --texto-tenue: #64748B;
+  --texto-inverso: #FFFFFF;
+
+  --borde-suave: #DCE4EE;
+  --borde-fuerte: #B9C7D8;
+  --anillo-foco: rgba(0, 142, 204, 0.35);
+
+  /* Tokens para diagramas SVG */
+  --svg-lienzo-fondo: #FAFBFD;
+  --svg-nodo-fondo: #FFFFFF;
+  --svg-nodo-borde: #334155;
+  --svg-arista: #64748B;
+  --svg-texto: #0F172A;
+  --svg-cuadricula: #E2E8F0;
+
+  /* Sombras */
+  --sombra-suave: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --sombra-media: 0 6px 18px rgba(15, 23, 42, 0.08);
+  --sombra-drawer: -8px 0 30px rgba(15, 23, 42, 0.18);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Paleta oficial adaptada con alto contraste sobre fondo oscuro */
+  --color-normal: #28B463;
+  --color-normal-texto: #5EE092;
+  --color-normal-fondo: rgba(40, 180, 99, 0.18);
+  --color-normal-borde: rgba(40, 180, 99, 0.52);
+
+  --color-epico: #A855F7;
+  --color-epico-texto: #D8B4FE;
+  --color-epico-fondo: rgba(168, 85, 247, 0.2);
+  --color-epico-borde: rgba(168, 85, 247, 0.52);
+
+  --color-legendario: #E65100;
+  --color-legendario-texto: #FFB085;
+  --color-legendario-fondo: rgba(230, 81, 0, 0.22);
+  --color-legendario-borde: rgba(249, 115, 22, 0.55);
+
+  --color-ambar: #D97706;
+  --color-ambar-oscuro: #B45309;
+  --color-ambar-texto: #FCD34D;
+  --color-ambar-fondo: rgba(217, 119, 6, 0.24);
+  --color-ambar-suave: rgba(217, 119, 6, 0.13);
+  --color-ambar-borde: rgba(245, 158, 11, 0.55);
+
+  --color-primario: #008ECC;
+  --color-primario-oscuro: #003C82;
+  --color-primario-texto: #5CC8FF;
+  --color-primario-fondo: rgba(0, 142, 204, 0.2);
+  --color-primario-borde: rgba(56, 189, 248, 0.45);
+
+  --color-peligro: #F43F5E;
+  --color-peligro-fondo: rgba(244, 63, 94, 0.18);
+  --color-violeta: #A78BFA;
+
+  /* Superficies y texto en tema oscuro */
+  --fondo-pagina: #0B1120;
+  --fondo-superficie: #131C2E;
+  --fondo-superficie-alt: #1A263D;
+  --fondo-codigo: #0F172A;
+  --fondo-cabecera: rgba(19, 28, 46, 0.92);
+  --fondo-velo: rgba(2, 6, 23, 0.72);
+
+  --texto-principal: #F1F5F9;
+  --texto-secundario: #CBD5E1;
+  --texto-tenue: #94A3B8;
+  --texto-inverso: #0B1120;
+
+  --borde-suave: #24324B;
+  --borde-fuerte: #36496B;
+  --anillo-foco: rgba(56, 189, 248, 0.45);
+
+  /* Tokens para diagramas SVG */
+  --svg-lienzo-fondo: #0F172A;
+  --svg-nodo-fondo: #1E293B;
+  --svg-nodo-borde: #CBD5E1;
+  --svg-arista: #94A3B8;
+  --svg-texto: #F1F5F9;
+  --svg-cuadricula: #1E293B;
+
+  /* Sombras */
+  --sombra-suave: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --sombra-media: 0 8px 22px rgba(0, 0, 0, 0.42);
+  --sombra-drawer: -8px 0 32px rgba(0, 0, 0, 0.6);
+}
+
+/* Tipografia y medidas globales */
+:root {
+  --fuente-ui: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Ubuntu, sans-serif;
+  --fuente-codigo: "Cascadia Code", "Consolas", "SFMono-Regular", Menlo, Monaco, monospace;
+  --radio-sm: 6px;
+  --radio-md: 10px;
+  --radio-lg: 14px;
+  --altura-barra: 62px;
+  --ancho-maximo: 1440px;
+}
+
+/* Reset limpio */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--fuente-ui);
+  background-color: var(--fondo-pagina);
+  color: var(--texto-principal);
+  line-height: 1.55;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+body[data-drawer-abierto="true"] {
+  overflow: hidden;
+}
+
+h1, h2, h3, h4, p {
+  margin-top: 0;
+}
+
+a {
+  color: var(--color-primario-texto);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--anillo-foco);
+}
+
+/* Notacion matematica y codigo semantico */
+code,
+pre {
+  font-family: var(--fuente-codigo);
+}
+
+code {
+  font-size: 0.9em;
+  padding: 0.12em 0.38em;
+  border-radius: 4px;
+  background-color: var(--fondo-superficie-alt);
+  border: 1px solid var(--borde-suave);
+  color: var(--texto-principal);
+}
+
+var {
+  font-style: italic;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+}
+
+sub,
+sup {
+  font-size: 0.76em;
+  line-height: 0;
+}
+
+.formula-bloque {
+  margin: 0.65rem 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radio-sm);
+  background-color: var(--fondo-superficie-alt);
+  border-left: 3px solid var(--color-primario);
+  font-family: var(--fuente-codigo);
+  font-size: 0.92rem;
+  overflow-x: auto;
+}
+
+/* Tablas de datos (tanto en enunciados como en visualizadores) */
+.tabla-datos {
+  border-collapse: collapse;
+  margin: 0.65rem 0;
+  font-size: 0.92rem;
+  background-color: var(--fondo-superficie);
+}
+
+.tabla-datos th,
+.tabla-datos td {
+  border: 1px solid var(--borde-fuerte);
+  padding: 0.38rem 0.65rem;
+  text-align: center;
+}
+
+.tabla-datos th {
+  background-color: var(--fondo-superficie-alt);
+  font-weight: 700;
+}
+
+.tabla-datos td.celda-destacada {
+  background-color: var(--color-ambar-fondo);
+  color: var(--color-ambar-texto);
+  font-weight: 700;
+}
+
+/* Contenedores principales y layout responsivo */
+.contenedor-ancho {
+  width: 100%;
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.layout-ejercicio {
+  width: 100%;
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: 1rem 1.25rem 1.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.63fr) minmax(320px, 1fr);
+  gap: 1.1rem;
+  align-items: start;
+}
+
+.columna-principal,
+.columna-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* SVG adaptable */
+svg.diagrama-svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 1024px) {
+  .layout-ejercicio {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .contenedor-ancho,
+  .layout-ejercicio {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+}
