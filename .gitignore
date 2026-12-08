@@ -1,0 +1,12 @@
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores y logs
+.vscode/
+*.log
+
+# Empaquetados locales
+*.zip
+node_modules/
